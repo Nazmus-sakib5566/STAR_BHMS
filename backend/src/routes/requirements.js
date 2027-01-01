@@ -4,6 +4,7 @@ import { accessLevel } from '../config/access.js';
 import { HttpError, checkVersion, validateDoc, saveDoc } from '../utils/errors.js';
 import { listPage, searchFilter } from '../utils/list.js';
 import { fill, fillLines, findAll, findById } from '../utils/documents.js';
+import { openStyles, readyForQuotation } from '../utils/ready.js';
 import { nextId, nextNumber, peekNumber } from '../models/fields.js';
 import { Buyer, Product } from '../models/masters.js';
 import { Requirement, TechPack, Quotation } from '../models/orders.js';
@@ -46,11 +47,13 @@ async function saveRequirement(doc, req) {
   await saveDoc(doc);
 }
 
-// the requirement with names, and the tech pack of every style
+// the requirement with names, and the tech pack of every style (a style that is ordered again has it from an older requirement)
 async function show(doc) {
   await doc.populate([{ path: 'buyer', select: 'name company' }, { path: 'lines.product', select: 'name category' }]);
-  const techPacks = await TechPack.find({ requirement: doc._id }).select('styleCode version status').sort({ _id: 1 }).lean();
-  return { ...doc.toObject(), techPacks };
+  const styles = doc.lines.map((l) => l.styleNo.trim().toUpperCase());
+  const techPacks = await TechPack.find({ $or: [{ requirement: doc._id }, { styleCode: { $in: styles } }] })
+    .select('styleCode version status').sort({ _id: 1 }).lean();
+  return { ...doc.toObject(), techPacks, openStyles: await openStyles(doc) };
 }
 
 async function usedIn(id) {
@@ -58,6 +61,24 @@ async function usedIn(id) {
     TechPack.countDocuments({ requirement: id }), Quotation.countDocuments({ requirement: id }),
   ]);
   return { techPacks, quotations };
+}
+
+// The tech pack and the quotation are made for these styles, so they cannot be changed under them.
+async function checkStyles(doc, sent) {
+  const key = (style) => String(style ?? '').trim().toUpperCase();
+  const quotations = await Quotation.countDocuments({ requirement: doc._id });
+  const techPacks = new Set((await TechPack.find({ requirement: doc._id }).select('styleCode').lean()).map((t) => t.styleCode));
+  const byId = new Map(doc.lines.map((l) => [String(l._id), l]));
+  sent.forEach((line, i) => {
+    const old = byId.get(String(line?._id));
+    if (!old && quotations && LINE.some((f) => String(line?.[f] ?? '').trim())) {
+      throw new HttpError(409, `This requirement already has ${quotations} quotation(s), so no style can be added. Please make a new requirement for it.`, [`lines.${i}.product`]);
+    }
+    if (old && key(line.styleNo) !== key(old.styleNo) && (quotations || techPacks.has(key(old.styleNo)))) {
+      const what = techPacks.has(key(old.styleNo)) ? 'a tech pack' : 'a quotation';
+      throw new HttpError(409, `Style ${old.styleNo} already has ${what}, so its style no cannot be changed.`, [`lines.${i}.styleNo`]);
+    }
+  });
 }
 
 export const requirementsRouter = Router();
@@ -85,7 +106,8 @@ requirementsRouter.get('/', may('VIEW'), async (req, res) => {
 });
 
 requirementsRouter.get('/options', may('VIEW'), async (req, res) => {
-  const all = await Requirement.find().sort({ _id: -1 }).select('buyer').populate({ path: 'buyer', select: 'name' }).lean();
+  let all = await Requirement.find().sort({ _id: -1 }).select('buyer lines.styleNo').populate({ path: 'buyer', select: 'name' }).lean();
+  if (req.query.ready) all = await readyForQuotation(all); // for a new quotation
   res.json(all.map((r) => ({ _id: r._id, name: `${r._id} - ${r.buyer?.name ?? ''}` })));
 });
 
@@ -114,6 +136,7 @@ requirementsRouter.put('/:id', may('EDIT'), async (req, res) => {
     const where = techPacks ? `${techPacks} tech pack(s)` : `${quotations} quotation(s)`;
     if (techPacks + quotations) throw new HttpError(409, `This requirement already has ${where}, so its lines cannot be deleted.`);
   }
+  if (Array.isArray(req.body?.lines)) await checkStyles(doc, req.body.lines);
   await saveRequirement(doc, req);
   res.json(await show(doc));
 });

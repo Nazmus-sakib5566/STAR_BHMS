@@ -5,20 +5,19 @@ import { HttpError, checkVersion, validateDoc, saveDoc } from '../utils/errors.j
 import { listPage, searchFilter } from '../utils/list.js';
 import { fill, fillLines, findAll, findById } from '../utils/documents.js';
 import { requirementsOfBuyer, toRequirement } from '../utils/chain.js';
+import { openStyles } from '../utils/ready.js';
 import { nextId, round2 } from '../models/fields.js';
-import { Requirement, TechPack, Quotation, Sample } from '../models/orders.js';
+import { Requirement, Quotation, Sample } from '../models/orders.js';
 
 const FIELDS = ['requirement', 'quotationDate', 'validityDate', 'cmPrice', 'commissionPct', 'currency'];
 const may = (level) => [requireLogin, requireAccess('QUOTATIONS', level)];
 
-// Every style needs its tech pack first, because the costs come from it. A style code is used once in the whole system,
-// so a style that is ordered again uses the tech pack it already has.
+// Every style needs its finished tech pack first, because the costs come from it.
 async function checkTechPacks(requirement) {
-  const styles = [...new Set(requirement.lines.map((l) => l.styleNo.trim().toUpperCase()))];
-  const made = await TechPack.distinct('styleCode', { styleCode: { $in: styles } });
-  const missing = styles.filter((s) => !made.includes(s));
-  if (missing.length) {
-    throw new HttpError(409, `Please make the tech pack first. No tech pack yet for style: ${missing.join(', ')}.`, ['requirement']);
+  const open = await openStyles(requirement);
+  if (open.length) {
+    const list = open.map((o) => `${o.style}: ${o.problem}`).join(', ');
+    throw new HttpError(409, `Please finish the tech pack first. ${list}.`, ['requirement']);
   }
 }
 

@@ -18,10 +18,19 @@ let automatic = new Set(); // style inputs that show an automatic number
 const level = () => user.access.REQUIREMENTS;
 const canEdit = () => ['EDIT', 'FULL'].includes(level());
 
-// the tech pack of a saved style, or a link to make one
+const techPackOf = (line) => doc.techPacks.find((t) => t.styleCode.toUpperCase() === line.styleNo.trim().toUpperCase());
+
+const openStyle = (line) => doc.openStyles?.find((o) => o.style === line.styleNo.trim().toUpperCase());
+const PART_RIGHTS = { measurements: 'TECH_PACK_SPECS', fabrics: 'FABRICS', accessories: 'ACCESSORIES' };
+
+// the tech pack of a saved style, or a link to the next step: make it, then fill in its parts
 function techPackCell(line) {
   if (!line._id) return [];
-  const techPack = doc.techPacks.find((t) => t.styleCode.toUpperCase() === line.styleNo.toUpperCase());
+  const techPack = techPackOf(line);
+  const part = openStyle(line)?.part;
+  if (techPack && part && ['EDIT', 'FULL'].includes(user.access[PART_RIGHTS[part]])) {
+    return [el('a', { className: 'link', href: `tech-pack.html?id=${techPack._id}&part=${part}`, text: `Add ${part}` })];
+  }
   if (techPack) return [el('a', { className: 'link', href: `tech-pack.html?id=${techPack._id}`, text: `v${techPack.version} ` }), statusBadge(techPack.status)];
   if (!['EDIT', 'FULL'].includes(user.access.TECH_PACKS)) return ['-'];
   const query = new URLSearchParams({ requirement: doc._id, style: line.styleNo });
@@ -77,8 +86,12 @@ function draw() {
     ['colours', 'Colours', { max: 50, width: 'm', required: true }],
   ], { lines: doc.lines, canEdit: canEdit(), canDelete: level() === 'FULL', extra: techPackCell, onInput: proposeStyle });
   if (!doc._id) lines.add();
-  const canQuote = doc._id && ['EDIT', 'FULL'].includes(user.access.QUOTATIONS);
-  $('next').replaceChildren(...(canQuote
+  // requirement > tech pack > quotation: the button comes when the tech pack of every style is finished
+  const canQuote = doc._id && doc.lines.length && ['EDIT', 'FULL'].includes(user.access.QUOTATIONS);
+  const notReady = doc.openStyles ?? [];
+  $('wait').hidden = !canQuote || !notReady.length;
+  $('wait').textContent = `Before the quotation, finish the tech packs. ${notReady.map((o) => `${o.style}: ${o.problem}`).join(', ')}.`;
+  $('next').replaceChildren(...(canQuote && !notReady.length
     ? [el('a', { className: 'button button-plain', href: `document.html?type=quotation&requirement=${doc._id}`, text: 'Create quotation' })] : []),
     ...(doc._id ? [' ', el('a', { className: 'button button-plain', href: `report.html?document=requirement&id=${doc._id}`, target: '_blank', text: 'Print' })] : []));
   $('saveButton').hidden = !canEdit();

@@ -20,7 +20,7 @@ const DOCUMENTS = {
     path: '/quotations',
     list: 'records.html?type=quotations',
     linesTitle: 'Costs per piece',
-    parent: ['requirement', '/requirements/options'],
+    parent: ['requirement', '/requirements/options?ready=1'],
     start: () => ({ quotationDate: todayText(), currency: 'USD' }),
     fields: (parents) => [
       ['requirement', 'Requirement', { options: parents, required: true }],

@@ -212,6 +212,10 @@ function drawHead() {
     button.addEventListener('click', remove);
     buttons.push(button);
   }
+  // next step: the quotation is made from the requirement
+  if (doc.status === 'Approved' && may('QUOTATIONS')) {
+    buttons.push(el('a', { className: 'button', href: `requirement.html?id=${r._id}`, text: 'Next: requirement and quotation' }));
+  }
   $('workflow').replaceChildren(...buttons);
   $('workflow').hidden = !buttons.length;
 }
@@ -238,7 +242,7 @@ async function saveTab(name, button) {
     doc = await api(path, { method: isNew ? 'POST' : 'PUT', body });
     history.replaceState(null, '', `?id=${doc._id}`);
     draw(others);
-    say(isNew ? 'Tech pack created. Now fill in the measurements, fabrics and accessories.' : `${TABS[name].title} saved successfully.`);
+    say(isNew ? 'Tech pack created. Now fill in the measurements, fabrics and accessories, then send and approve it.' : `${TABS[name].title} saved successfully.`);
   } catch (error) {
     showError($('message'), error, forms[name]);
   } finally {
