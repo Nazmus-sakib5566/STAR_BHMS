@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Purchase order - STAR Buying House</title>
+  <link rel="icon" href="images/star_logo.jpg">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <header id="topbar" class="topbar"></header>
+
+  <div class="layout">
+    <nav id="menubar" class="menubar" aria-label="Main menu"></nav>
+
+    <main class="content">
+      <div class="page-head">
+        <div class="title-row"><h1 id="title">Purchase order</h1><span id="status"></span></div>
+        <a class="link" href="records.html?type=purchase-orders">Back to list</a>
+      </div>
+      <dl id="facts" class="facts"></dl>
+      <div id="progress" class="progress"></div>
+      <ul id="warnings" class="notes"></ul>
+      <p id="message" class="form-message" role="status"></p>
+
+      <div id="body" hidden>
+        <div id="tabs" class="tabs" role="tablist" aria-label="Parts of the order"></div>
+        <section id="panels" class="panel"></section>
+      </div>
+      <datalist id="styles"></datalist>
+      <datalist id="ports"></datalist>
+      <datalist id="costHeads"></datalist>
+      <datalist id="banks"></datalist>
+    </main>
+  </div>
+
+  <script type="module" src="js/order.js"></script>
+</body>
+</html>

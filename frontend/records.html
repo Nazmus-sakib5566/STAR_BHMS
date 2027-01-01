@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STAR Buying House</title>
+  <link rel="icon" href="images/star_logo.jpg">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <header id="topbar" class="topbar"></header>
+
+  <div class="layout">
+    <nav id="menubar" class="menubar" aria-label="Main menu"></nav>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1 id="title"></h1>
+          <p id="count" class="muted" aria-live="polite"></p>
+        </div>
+        <button id="newButton" class="button" type="button" hidden></button>
+      </div>
+      <p id="message" class="form-message" role="status"></p>
+
+      <section class="panel">
+        <form id="searchForm" class="search" role="search">
+          <input id="search" type="search" maxlength="100" aria-label="Search">
+          <button class="button" type="submit">Search</button>
+          <button id="showAllButton" class="button button-plain" type="button">Show all</button>
+        </form>
+        <div class="table-scroll">
+          <table>
+            <thead><tr id="head"></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="pager" class="pager" hidden>
+          <button id="previousButton" class="button button-plain" type="button">Previous</button>
+          <span id="pageText"></span>
+          <button id="nextButton" class="button button-plain" type="button">Next</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dialog" aria-labelledby="dialogTitle">
+    <form id="recordForm" novalidate>
+      <h2 id="dialogTitle"></h2>
+      <fieldset id="fields" class="fields"></fieldset>
+      <p id="formMessage" class="form-message" role="alert"></p>
+      <div class="dialog-buttons">
+        <button id="deleteButton" class="button button-danger" type="button">Delete</button>
+        <button id="closeButton" class="button button-plain" type="button">Close</button>
+        <button id="saveButton" class="button" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="js/records.js"></script>
+</body>
+</html>

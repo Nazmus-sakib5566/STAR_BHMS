@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - STAR Buying House</title>
+  <link rel="icon" href="images/star_logo.jpg">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+</head>
+<body class="login-page">
+  <canvas id="scene" class="scene" aria-hidden="true"></canvas>
+  <button class="button mode-button" type="button">
+    <span class="to-dark">&#x1F319; Night</span><span class="to-light">&#x2600;&#xFE0E; Light</span>
+  </button>
+  <main class="login-card">
+    <div class="login-art">
+      <div class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="logo-ring"><img src="images/star_logo.jpg" alt="" width="150" height="150"></div>
+      <p class="brand art-star">STAR</p>
+      <p class="brand art-house">Buying House</p>
+      <p class="art-system">Management System</p>
+      <p class="art-areas"><span>Buyers</span> <span>Merchandising</span> <span>Purchase</span> <span>Shipment</span> <span>Payment</span></p>
+    </div>
+    <form id="loginForm" class="login-form" novalidate>
+      <p id="greeting" class="greeting"></p>
+      <h1>Log in</h1>
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" maxlength="50" autofocus>
+      <label for="password">Password</label>
+      <div class="password">
+        <input id="password" name="password" type="password" autocomplete="current-password" aria-describedby="capsLock">
+        <button id="showPassword" class="link" type="button" aria-pressed="false" aria-label="Show password">Show</button>
+      </div>
+      <p id="capsLock" class="caps-lock" role="status"></p>
+      <p id="message" class="form-message" role="alert"></p>
+      <button id="loginButton" class="button" type="submit">Log in</button>
+      <p class="hint">Forgot your password? Contact the System Administrator.</p>
+    </form>
+  </main>
+  <script type="module" src="js/login-scene.js"></script>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>

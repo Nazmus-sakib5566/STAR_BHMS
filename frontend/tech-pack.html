@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tech pack - STAR Buying House</title>
+  <link rel="icon" href="images/star_logo.jpg">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <header id="topbar" class="topbar"></header>
+
+  <div class="layout">
+    <nav id="menubar" class="menubar" aria-label="Main menu"></nav>
+
+    <main class="content">
+      <div class="page-head">
+        <div class="title-row"><h1 id="title">Tech pack</h1><span id="status"></span></div>
+        <a class="link" href="records.html?type=tech-packs">Back to list</a>
+      </div>
+      <dl id="facts" class="facts"></dl>
+      <div id="workflow" class="actions" hidden></div>
+      <p id="message" class="form-message" role="status"></p>
+
+      <div id="body" hidden>
+        <div id="tabs" class="tabs" role="tablist" aria-label="Parts of the tech pack"></div>
+        <section id="panels" class="panel"></section>
+      </div>
+      <datalist id="styles"></datalist>
+      <datalist id="points"></datalist>
+    </main>
+  </div>
+
+  <dialog id="noteDialog" aria-labelledby="noteTitle">
+    <form id="noteForm" novalidate>
+      <h2 id="noteTitle"></h2>
+      <div class="field">
+        <label id="noteLabel" for="note"></label>
+        <textarea id="note" rows="4" maxlength="250"></textarea>
+      </div>
+      <p id="noteMessage" class="form-message" role="alert"></p>
+      <div class="dialog-buttons">
+        <button id="noteCancel" class="button button-plain" type="button">Cancel</button>
+        <button id="noteSave" class="button" type="submit"></button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="js/tech-pack.js"></script>
+</body>
+</html>

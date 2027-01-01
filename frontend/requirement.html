@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Requirement - STAR Buying House</title>
+  <link rel="icon" href="images/star_logo.jpg">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <header id="topbar" class="topbar"></header>
+
+  <div class="layout">
+    <nav id="menubar" class="menubar" aria-label="Main menu"></nav>
+
+    <main class="content">
+      <div class="page-head">
+        <h1 id="title">Requirement</h1>
+        <a class="link" href="records.html?type=requirements">Back to list</a>
+      </div>
+      <p id="message" class="form-message" role="status"></p>
+
+      <form id="form" novalidate hidden>
+        <section class="panel">
+          <h2>Requirement</h2>
+          <fieldset id="fields" class="fields"></fieldset>
+          <h2>Styles</h2>
+          <div id="lines"></div>
+          <div class="actions">
+            <button id="saveButton" class="button" type="submit">Save</button>
+            <span id="next"></span>
+            <button id="deleteButton" class="button button-danger" type="button" hidden>Delete requirement</button>
+          </div>
+        </section>
+      </form>
+    </main>
+  </div>
+  <script type="module" src="js/requirement.js"></script>
+</body>
+</html>

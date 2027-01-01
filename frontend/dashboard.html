@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - STAR Buying House</title>
+  <link rel="icon" href="images/star_logo.jpg">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <header id="topbar" class="topbar"></header>
+
+  <div class="layout">
+    <nav id="menubar" class="menubar" aria-label="Main menu"></nav>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Dashboard</h1>
+          <p id="todayText" class="muted"></p>
+        </div>
+        <button id="refreshButton" class="button" type="button">Refresh</button>
+      </div>
+      <p id="message" class="form-message" role="alert"></p>
+
+      <section id="kpis" class="kpis" aria-label="Key figures"></section>
+
+      <div class="two-columns">
+        <section class="panel">
+          <h2>Work in progress</h2>
+          <div id="pipeline"></div>
+        </section>
+        <section class="panel">
+          <h2>Needs attention</h2>
+          <ul id="alerts" class="alerts"></ul>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>Latest orders</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Order No</th><th>Buyer</th><th>Delivery</th><th class="number">Quantity</th>
+                <th class="number">Amount</th><th class="number">Shipped</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="orders"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>
