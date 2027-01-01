@@ -45,6 +45,7 @@ function calculate(order) {
 // Things the user should know but that do not stop the saving.
 function warnings(order) {
   const list = [];
+  if (!order.lines.length) list.push('This order has no order lines yet, so there is nothing to ship or to pay. Add them on the Order tab.');
   const quotation = order.sample?.quotation;
   const requirement = quotation?.requirement;
   if (requirement?.shipmentDate && order.deliveryDate > requirement.shipmentDate) {
@@ -89,6 +90,7 @@ async function saveOrder(doc, req) {
   fill(doc, FIELDS, req.body);
   fillLines(doc, 'lines', LINE, req.body?.lines ?? [], accessLevel(req.user.role, 'PURCHASE_ORDERS'));
   await validateDoc(doc);
+  if (!doc.lines.length) throw new HttpError(400, 'Please add at least one order line with its quantity and unit price.');
   if (doc.deliveryDate < doc.orderDate) {
     throw new HttpError(400, 'Delivery date cannot be before the order date.', ['deliveryDate']);
   }
@@ -167,6 +169,11 @@ function needsFactory(doc) {
   if (doc.factory == null) throw new HttpError(409, 'This order has no factory yet. Please choose the factory on the Order tab and save it first.');
 }
 
+// Without lines the quantity and the amount of the order are 0.
+function needsLines(doc) {
+  if (!doc.lines.length) throw new HttpError(409, 'This order has no order lines yet. The merchandiser must add them on the Order tab first.');
+}
+
 // ---------- TNA, inspections, shipments: a table of lines each ----------
 function eachLine(doc, part, check) {
   doc[part].forEach((line, i) => check(line, (message, field) => {
@@ -229,6 +236,7 @@ for (const [part, { fields, check }] of Object.entries(PARTS)) {
     const doc = await findById(PurchaseOrder, req.params.id);
     sameVersion(doc.versions[part], req.body?.version);
     needsFactory(doc);
+    if (part !== 'tna') needsLines(doc);
     const before = new Map(doc[part].map((l) => [String(l._id), l.toObject()]));
     fillLines(doc, part, fields, req.body?.lines, accessLevel(req.user.role, PART_MODULES[part]));
     await validateDoc(doc);
@@ -245,6 +253,7 @@ const PAYMENT_LINE = ['costHead', 'amount', 'bank', 'transactionRef', 'note'];
 
 async function savePayment(doc, payment, req) {
   needsFactory(doc);
+  needsLines(doc);
   fill(payment, PAYMENT, req.body);
   if (!['Approved', 'Hold'].includes(payment.status)) payment.status = 'Pending'; // calculated below
   fillLines(payment, 'lines', PAYMENT_LINE, req.body?.lines ?? [], accessLevel(req.user.role, 'PAYMENTS'));

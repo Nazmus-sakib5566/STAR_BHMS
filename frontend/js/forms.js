@@ -12,18 +12,19 @@ export function todayText() {
 }
 
 // options: array of texts, or of { _id, name }. The saved value is always shown, also when it is no longer in the list.
-function select(options, value, attributes) {
+// none: text of the empty choice
+function select({ options, none = '' }, value, attributes) {
   const list = options.map((o) => (typeof o === 'object' ? [String(o._id), o.name] : [o, o]));
   const now = String(plain(value) ?? '');
   if (now && !list.some(([v]) => v === now)) list.push([now, value.name ?? now]);
-  const node = el('select', attributes, el('option', { value: '', text: '' }), ...list.map(([v, text]) => el('option', { value: v, text })));
+  const node = el('select', attributes, el('option', { value: '', text: none }), ...list.map(([v, text]) => el('option', { value: v, text })));
   node.value = now;
   return node;
 }
 
-// o: { type, max, options, list (id of a datalist), placeholder, step }
+// o: { type, max, options, none, list (id of a datalist), placeholder, step }
 export function control(o, value, attributes) {
-  if (o.options) return select(o.options, value, attributes);
+  if (o.options) return select(o, value, attributes);
   const more = { ...attributes, autocomplete: 'off' };
   if (o.max) more.maxlength = String(o.max);
   if (o.list) more.list = o.list;

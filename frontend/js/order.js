@@ -251,7 +251,7 @@ function drawPayments(box) {
       el('tbody', {}, ...(doc.payments.length ? doc.payments.map(row) : [none])))),
   );
   const actions = el('div', { className: 'actions' });
-  if (canEdit('payments')) {
+  if (canEdit('payments') && doc.lines.length) {
     const button = el('button', { className: 'button button-plain', type: 'button', text: 'New payment' });
     button.addEventListener('click', () => openPayment(editor, null));
     actions.append(button);
@@ -269,7 +269,7 @@ function openPayment(editor, payment) {
   const header = fieldSet(fields, [
     ['type', 'Type', { options: ['Buyer Payment', 'Factory Payment', 'Commission'], required: true }],
     ['paymentDate', 'Date', { type: 'date', required: true }],
-    ['shipment', 'Shipment', { options: (doc.shipments ?? []).map((s) => ({ _id: s._id, name: shipmentName(s) })) }],
+    ['shipment', 'Shipment', { options: (doc.shipments ?? []).map((s) => ({ _id: s._id, name: shipmentName(s) })), none: doc.shipments?.length ? 'Not for one shipment' : 'No shipment yet (not required)' }],
     ['method', 'Method', { options: PAYMENT_METHODS }],
     ['reference', 'L/C or T/T no', { max: 100 }],
     ['status', 'Status', { options: ['Automatic', 'Approved', 'Hold'], required: true }],
